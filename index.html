@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>C 語言關鍵詞是非問答小遊戲</title>
+    <title>C 語言純關鍵詞是非問答小遊戲</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 MQTT.js (WebSockets 瀏覽器端) -->
@@ -11,7 +11,7 @@
     <!-- 引入字體：Inter 與 JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -29,7 +29,7 @@
         }
         @keyframes pulse-green {
             0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-            50% { box-shadow: 0 0 24px 6px rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 28px 6px rgba(16, 185, 129, 0.45); }
         }
         @keyframes shake-red {
             0%, 100% { transform: translateX(0); }
@@ -57,18 +57,18 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/70 text-slate-100 selection:bg-cyan-500/30">
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/75 text-slate-100 selection:bg-cyan-500/30">
 
     <!-- 頂部導覽列 -->
     <header class="w-full border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
             <button id="nav-home-btn" class="flex items-center gap-3 text-left group focus:outline-none">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
-                    <span class="font-mono-code font-bold text-white text-lg">C;</span>
+                    <span class="font-mono-code font-extrabold text-white text-lg">C;</span>
                 </div>
                 <div>
-                    <h1 class="font-bold text-base sm:text-lg leading-tight text-white">C 語言關鍵詞是非問答</h1>
-                    <p class="text-xs text-slate-400">單人 20s 限時 / 多人 MQTT 搶答</p>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight text-white">C 語言純關鍵詞是非問答</h1>
+                    <p class="text-xs text-slate-400">單字快判：是否為 C 保留關鍵詞？</p>
                 </div>
             </button>
 
@@ -85,7 +85,7 @@
         </div>
     </header>
 
-    <!-- 全域 Toast 提示容器 -->
+    <!-- 全域 Toast 提示 -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- 主內容區 -->
@@ -94,14 +94,14 @@
         <!-- 畫面 1：首頁 / 題數與模式選擇 -->
         <section id="view-home" class="w-full max-w-3xl mx-auto space-y-6">
             <div class="text-center space-y-2">
-                <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold tracking-wider uppercase font-mono-code">
-                    ISO C Keywords True / False Quiz
+                <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold tracking-wider uppercase font-mono-code">
+                    Pure Token Quiz · C89 / C99 / C11 / C23
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-                    測試你的 C 語言關鍵詞熟悉度
+                    這個單字是 C 語言保留關鍵詞嗎？
                 </h2>
                 <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
-                    內建 204 題不重複題庫。可選擇單人本機 20 秒限時挑戰，或透過 MQTT over WebSockets 與好友即時連線搶答！
+                    沒有長篇敘述，畫面只會出現一個單字（Token）。考驗你瞬間分辨 C 語言保留關鍵詞與函式庫、巨集、其他語言關鍵詞的反射力！
                 </p>
             </div>
 
@@ -110,24 +110,24 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <div>
                         <h3 class="text-base font-bold text-white">本局題數設定</h3>
-                        <p class="text-xs text-slate-400">每局以 Fisher-Yates 洗牌演算法隨機抽選不重複題目</p>
+                        <p class="text-xs text-slate-400">以 Fisher-Yates 洗牌演算法隨機抽選不重複單字</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <input id="question-count-input" type="number" min="1" max="204" value="10"
+                        <input id="question-count-input" type="number" min="1" max="230" value="20"
                             class="w-20 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-300 font-mono-code font-bold text-center focus:outline-none focus:border-cyan-500">
-                        <span class="text-sm text-slate-400">/ <span id="max-questions-label">204</span> 題</span>
+                        <span class="text-sm text-slate-400">/ <span id="max-questions-label">0</span> 題</span>
                     </div>
                 </div>
 
-                <input id="question-count-slider" type="range" min="1" max="204" value="10"
+                <input id="question-count-slider" type="range" min="1" max="230" value="20"
                     class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500 mb-4">
 
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" data-qpreset="5" class="q-preset-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">5 題</button>
-                    <button type="button" data-qpreset="10" class="q-preset-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">10 題</button>
-                    <button type="button" data-qpreset="20" class="q-preset-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">20 題</button>
+                    <button type="button" data-qpreset="10" class="q-preset-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">10 題</button>
+                    <button type="button" data-qpreset="20" class="q-preset-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">20 題</button>
                     <button type="button" data-qpreset="50" class="q-preset-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">50 題</button>
-                    <button type="button" data-qpreset="204" class="q-preset-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">全部 204 題</button>
+                    <button type="button" data-qpreset="100" class="q-preset-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">100 題</button>
+                    <button type="button" id="preset-all-btn" data-qpreset="all" class="q-preset-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">全部挑戰</button>
                 </div>
             </div>
 
@@ -140,7 +140,7 @@
                         </div>
                         <h3 class="text-xl font-bold text-white group-hover:text-cyan-300 transition">單人模式（本機）</h3>
                         <p class="text-sm text-slate-400 leading-relaxed">
-                            無須網路與 MQTT。每題嚴格限時 <span class="text-cyan-300 font-semibold">20 秒</span>，支援鍵盤快速鍵（T/1/Y 與 F/0/N）。
+                            無須網路與 MQTT。每題嚴格限時 <span class="text-cyan-300 font-semibold">20 秒</span>，支援鍵盤快速鍵（<code class="text-slate-300">1/T/←</code> 是、<code class="text-slate-300">0/F/→</code> 否）。
                         </p>
                     </div>
                     <div class="flex items-center justify-between text-xs font-semibold text-cyan-400 pt-2 border-t border-slate-800/80">
@@ -156,7 +156,7 @@
                         </div>
                         <h3 class="text-xl font-bold text-white group-hover:text-indigo-300 transition">多人搶答（MQTT）</h3>
                         <p class="text-sm text-slate-400 leading-relaxed">
-                            透過 WebSockets 即時對戰。<span class="text-indigo-300 font-semibold">不限時搶答</span>，答錯本題鎖定，直到有人答對即換題。
+                            透過 WebSockets 即時連線。<span class="text-indigo-300 font-semibold">不限時搶答</span>，答錯立即鎖定本題，直到有人答對才換題。
                         </p>
                     </div>
                     <div class="flex items-center justify-between text-xs font-semibold text-indigo-400 pt-2 border-t border-slate-800/80">
@@ -174,7 +174,7 @@
                     <div>
                         <div class="text-[11px] uppercase tracking-wider text-slate-400">題號進度</div>
                         <div class="font-mono-code font-bold text-lg text-white">
-                            <span id="single-q-current">1</span> / <span id="single-q-total">10</span>
+                            <span id="single-q-current">1</span> / <span id="single-q-total">20</span>
                         </div>
                     </div>
                     <div class="h-8 w-px bg-slate-800"></div>
@@ -188,44 +188,44 @@
                 </button>
             </div>
 
-            <!-- 20秒倒數進度條 -->
+            <!-- 20 秒倒數進度條 -->
             <div class="space-y-1.5">
                 <div class="flex justify-between text-xs font-medium">
                     <span class="text-slate-400">剩餘作答時間</span>
                     <span id="single-timer-text" class="font-mono-code font-bold text-cyan-300">20.0s</span>
                 </div>
                 <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700/80">
-                    <div id="single-timer-bar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-100 ease-linear" style="width: 100%;"></div>
+                    <div id="single-timer-bar" class="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-all duration-100 ease-linear" style="width: 100%;"></div>
                 </div>
             </div>
 
-            <!-- 題目卡 -->
-            <div id="single-card" class="bg-slate-900/95 border-2 border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 transition-colors">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 font-mono-code text-sm font-bold text-amber-300">
-                        <span class="text-slate-500">keyword:</span>
-                        <span id="single-keyword">const</span>
-                    </span>
-                    <span class="text-xs text-slate-500 font-mono-code">ID #<span id="single-qid">1</span></span>
+            <!-- 純關鍵詞題目卡 -->
+            <div id="single-card" class="bg-slate-900/95 border-2 border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-8 transition-colors text-center">
+                <div class="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                    是否為 C 語言保留關鍵詞（Keyword）？
                 </div>
 
-                <p id="single-statement" class="text-xl sm:text-2xl font-bold text-white leading-relaxed min-h-[4.5rem] flex items-center">
-                    題目載入中...
-                </p>
+                <!-- 視覺焦點：單一 Token 放大置中 -->
+                <div class="py-6 sm:py-8 px-4 rounded-2xl bg-slate-950/90 border border-slate-800 shadow-inner flex items-center justify-center min-h-[9rem]">
+                    <span id="single-token" class="font-mono-code font-extrabold text-4xl sm:text-6xl tracking-tight text-amber-300 break-all">
+                        volatile
+                    </span>
+                </div>
 
-                <div class="grid grid-cols-2 gap-4 pt-2">
+                <div class="grid grid-cols-2 gap-4">
                     <button id="btn-single-true" class="btn-game py-4 sm:py-5 rounded-2xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-lg sm:text-xl shadow-lg shadow-emerald-900/40 border border-emerald-400/30 flex flex-col items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
-                        <span>⭕ 是 (True)</span>
-                        <span class="text-[11px] font-mono-code font-normal text-emerald-100/80">快速鍵：T / 1 / Y</span>
+                        <span>⭕ 是 (關鍵詞)</span>
+                        <span class="text-[11px] font-mono-code font-normal text-emerald-100/80">快速鍵：1 / T / ←</span>
                     </button>
                     <button id="btn-single-false" class="btn-game py-4 sm:py-5 rounded-2xl bg-rose-600/90 hover:bg-rose-500 text-white font-bold text-lg sm:text-xl shadow-lg shadow-rose-900/40 border border-rose-400/30 flex flex-col items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
-                        <span>❌ 否 (False)</span>
-                        <span class="text-[11px] font-mono-code font-normal text-rose-100/80">快速鍵：F / 0 / N</span>
+                        <span>❌ 否 (非關鍵詞)</span>
+                        <span class="text-[11px] font-mono-code font-normal text-rose-100/80">快速鍵：0 / F / →</span>
                     </button>
                 </div>
 
-                <div id="single-feedback" class="hidden rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div id="single-feedback-text" class="text-sm font-medium"></div>
+                <!-- 即時解析與下一題 -->
+                <div id="single-feedback" class="hidden rounded-2xl p-4 border text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div id="single-feedback-text" class="text-sm font-medium leading-relaxed"></div>
                     <button id="btn-single-next" class="btn-game px-5 py-2.5 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-slate-200 whitespace-nowrap">
                         下一題 →
                     </button>
@@ -240,7 +240,7 @@
                 <p class="text-sm text-slate-400">請使用 <code class="font-mono-code text-cyan-300">wss://</code> 或 <code class="font-mono-code text-cyan-300">ws://</code> 格式的 MQTT WebSocket Broker</p>
             </div>
 
-            <!-- 明顯的紅色錯誤提示橫幅 -->
+            <!-- 醒目紅色錯誤提示橫幅 -->
             <div id="mqtt-error" role="alert" class="hidden rounded-2xl bg-rose-950/90 border border-rose-500/70 p-4 text-sm text-rose-100 shadow-lg flex items-start gap-3">
                 <span class="text-lg leading-none mt-0.5">⚠️</span>
                 <div class="flex-1 space-y-1">
@@ -257,7 +257,7 @@
                         placeholder="wss://broker.emqx.io:8084/mqtt"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono-code text-cyan-300 focus:outline-none focus:border-indigo-500">
                     <p class="text-[11px] text-slate-500 mt-1">
-                        提示：瀏覽器不支援 <code class="text-slate-400">tcp://</code> 或 <code class="text-slate-400">mqtt://</code>；HTTPS 網頁請務必使用 <code class="text-slate-400">wss://</code>。
+                        瀏覽器端不支援 <code class="text-slate-400">tcp://</code> / <code class="text-slate-400">mqtt://</code>；HTTPS 網頁請務必使用 <code class="text-slate-400">wss://</code>。
                     </p>
                 </div>
 
@@ -319,7 +319,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 font-mono-code text-xs text-slate-300">
-                            回合 <span id="multi-round-num" class="text-white font-bold">0</span> / <span id="multi-round-total">10</span>
+                            回合 <span id="multi-round-num" class="text-white font-bold">0</span> / <span id="multi-round-total">20</span>
                         </span>
                         <button id="btn-multi-leave" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 border border-slate-700 transition">
                             離開房間
@@ -343,21 +343,22 @@
                     </div>
                 </div>
 
-                <!-- 搶答題目卡 -->
-                <div id="multi-card" class="bg-slate-900/95 border-2 border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <!-- 純關鍵詞搶答卡 -->
+                <div id="multi-card" class="bg-slate-900/95 border-2 border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6 text-center">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 font-mono-code text-sm font-bold text-amber-300">
-                            <span class="text-slate-500">keyword:</span>
-                            <span id="multi-keyword">等待開始</span>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                            是否為 C 語言保留關鍵詞？
                         </span>
                         <span id="multi-lock-badge" class="hidden px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold">
                             🔒 本題已鎖定
                         </span>
                     </div>
 
-                    <p id="multi-statement" class="text-xl sm:text-2xl font-bold text-white leading-relaxed min-h-[5rem] flex items-center">
-                        等待 Host 裁判按下「開始新遊戲」...
-                    </p>
+                    <div class="py-6 sm:py-8 px-4 rounded-2xl bg-slate-950/90 border border-slate-800 shadow-inner flex items-center justify-center min-h-[9rem]">
+                        <span id="multi-token" class="font-mono-code font-extrabold text-4xl sm:text-6xl tracking-tight text-amber-300 break-all">
+                            等待開始
+                        </span>
+                    </div>
 
                     <div id="multi-lock-notice" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs sm:text-sm text-rose-200 text-center font-medium">
                         你已在本題答錯，暫時無法再次作答！請等待其他玩家答對並更換至下一題。
@@ -365,10 +366,10 @@
 
                     <div class="grid grid-cols-2 gap-4">
                         <button id="btn-multi-true" disabled class="btn-game py-5 rounded-2xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-lg sm:text-xl shadow-lg border border-emerald-400/30 disabled:opacity-35 disabled:cursor-not-allowed">
-                            ⭕ 是 (True)
+                            ⭕ 是 (關鍵詞)
                         </button>
                         <button id="btn-multi-false" disabled class="btn-game py-5 rounded-2xl bg-rose-600/90 hover:bg-rose-500 text-white font-bold text-lg sm:text-xl shadow-lg border border-rose-400/30 disabled:opacity-35 disabled:cursor-not-allowed">
-                            ❌ 否 (False)
+                            ❌ 否 (非關鍵詞)
                         </button>
                     </div>
                 </div>
@@ -381,7 +382,7 @@
                         <span>🏆</span> 即時排行榜與鎖定狀態
                     </h3>
                     <div id="multi-leaderboard" class="space-y-2 max-h-56 overflow-y-auto pr-1">
-                        <div class="text-xs text-slate-500 text-center py-4">尚未有玩家得分紀錄</div>
+                        <div class="text-xs text-slate-500 text-center py-4">尚未有玩家作答紀錄</div>
                     </div>
                 </div>
 
@@ -399,7 +400,7 @@
         <!-- 畫面 5：單人結算畫面 -->
         <section id="view-result" class="hidden w-full max-w-3xl mx-auto space-y-6">
             <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5">
-                <div class="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 items-center justify-center text-3xl shadow-lg shadow-cyan-500/20">
+                <div class="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 items-center justify-center text-3xl shadow-lg shadow-cyan-500/20">
                     🎯
                 </div>
                 <div>
@@ -414,7 +415,7 @@
                     </div>
                     <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
                         <div class="text-xs text-slate-400">總題數</div>
-                        <div id="res-total" class="text-2xl font-mono-code font-bold text-white mt-1">10</div>
+                        <div id="res-total" class="text-2xl font-mono-code font-bold text-white mt-1">20</div>
                     </div>
                     <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
                         <div class="text-xs text-slate-400">正確率</div>
@@ -434,7 +435,7 @@
 
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
                 <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <span>📝</span> 答錯與逾時題目回顧
+                    <span>📝</span> 錯題回顧列表
                 </h3>
                 <div id="res-wrong-list" class="space-y-3"></div>
             </div>
@@ -444,35 +445,261 @@
 
     <script>
         /* =========================================================================
-         * 1. 內建 204 題不重複 C 語言關鍵詞是非題庫 (34 個關鍵詞 × 6 題 = 204 題)
+         * 1. 純關鍵詞是非題庫（超過 220 個完全不重複的單字 Token）
+         *    格式：{ token, isKeyword, note }
          * ========================================================================= */
-        const C_KEYWORDS = [
-            "auto", "break", "case", "char", "const", "continue", "default",
-            "do", "double", "else", "enum", "extern", "float", "for",
-            "goto", "if", "inline", "int", "long", "register", "restrict",
-            "return", "short", "signed", "sizeof", "static", "struct", "switch",
-            "typedef", "union", "unsigned", "void", "volatile", "while"
+        const RAW_BANK = [
+            // --- C89 / C99 / C11 / C23 保留關鍵詞 (True) ---
+            ["auto", true, "C89 保留關鍵詞（自動儲存類別；C23 起支援型別推導）"],
+            ["break", true, "C89 保留關鍵詞（跳出迴圈或 switch）"],
+            ["case", true, "C89 保留關鍵詞（switch 分支標籤）"],
+            ["char", true, "C89 保留關鍵詞（字元基本型別）"],
+            ["const", true, "C89 保留關鍵詞（唯讀型別修飾詞）"],
+            ["continue", true, "C89 保留關鍵詞（跳過本輪迴圈剩餘敘述）"],
+            ["default", true, "C89 保留關鍵詞（switch 預設分支）"],
+            ["do", true, "C89 保留關鍵詞（do-while 迴圈起點）"],
+            ["double", true, "C89 保留關鍵詞（雙精度浮點數型別）"],
+            ["else", true, "C89 保留關鍵詞（if 條件不成立分支）"],
+            ["enum", true, "C89 保留關鍵詞（列舉型別）"],
+            ["extern", true, "C89 保留關鍵詞（外部連結宣告）"],
+            ["float", true, "C89 保留關鍵詞（單精度浮點數型別）"],
+            ["for", true, "C89 保留關鍵詞（for 迴圈）"],
+            ["goto", true, "C89 保留關鍵詞（無條件跳躍）"],
+            ["if", true, "C89 保留關鍵詞（條件判斷）"],
+            ["int", true, "C89 保留關鍵詞（整數基本型別）"],
+            ["long", true, "C89 保留關鍵詞（長整數修飾詞）"],
+            ["register", true, "C89 保留關鍵詞（建議放入暫存器）"],
+            ["return", true, "C89 保留關鍵詞（函式回傳）"],
+            ["short", true, "C89 保留關鍵詞（短整數修飾詞）"],
+            ["signed", true, "C89 保留關鍵詞（有號整數修飾詞）"],
+            ["sizeof", true, "C89 保留關鍵詞（計算型別或物件位元組數的運算子）"],
+            ["static", true, "C89 保留關鍵詞（靜態儲存期或內部連結）"],
+            ["struct", true, "C89 保留關鍵詞（結構型別）"],
+            ["switch", true, "C89 保留關鍵詞（多路分支選擇）"],
+            ["typedef", true, "C89 保留關鍵詞（型別別名定義）"],
+            ["union", true, "C89 保留關鍵詞（共用體型別）"],
+            ["unsigned", true, "C89 保留關鍵詞（無號整數修飾詞）"],
+            ["void", true, "C89 保留關鍵詞（無型別 / 無回傳值）"],
+            ["volatile", true, "C89 保留關鍵詞（防止編譯器最佳化讀寫）"],
+            ["while", true, "C89 保留關鍵詞（while 迴圈）"],
+            ["inline", true, "C99 保留關鍵詞（建議內聯展開函式）"],
+            ["restrict", true, "C99 保留關鍵詞（指標不重疊保證修飾詞）"],
+            ["_Bool", true, "C99 保留關鍵詞（布林型別）"],
+            ["_Complex", true, "C99 保留關鍵詞（複數型別修飾詞）"],
+            ["_Imaginary", true, "C99 保留關鍵詞（虛數型別修飾詞）"],
+            ["_Alignas", true, "C11 保留關鍵詞（指定對齊方式）"],
+            ["_Alignof", true, "C11 保留關鍵詞（查詢對齊要求）"],
+            ["_Atomic", true, "C11 保留關鍵詞（原子型別修飾詞）"],
+            ["_Generic", true, "C11 保留關鍵詞（泛型選擇表達式）"],
+            ["_Noreturn", true, "C11 保留關鍵詞（標示函式不會返回）"],
+            ["_Static_assert", true, "C11 保留關鍵詞（編譯期斷言）"],
+            ["_Thread_local", true, "C11 保留關鍵詞（執行緒區域儲存期）"],
+            ["alignas", true, "C23 正式保留關鍵詞（對齊指定）"],
+            ["alignof", true, "C23 正式保留關鍵詞（查詢對齊）"],
+            ["bool", true, "C23 正式納入為保留關鍵詞（C99~C17 為 <stdbool.h> 巨集）"],
+            ["constexpr", true, "C23 正式保留關鍵詞（編譯期常數物件）"],
+            ["false", true, "C23 正式納入為保留關鍵詞（布林假）"],
+            ["nullptr", true, "C23 正式保留關鍵詞（空指標常數）"],
+            ["static_assert", true, "C23 正式保留關鍵詞（編譯期斷言）"],
+            ["thread_local", true, "C23 正式保留關鍵詞（執行緒區域儲存期）"],
+            ["true", true, "C23 正式納入為保留關鍵詞（布林真）"],
+            ["typeof", true, "C23 正式保留關鍵詞（推導表達式型別）"],
+            ["typeof_unqual", true, "C23 正式保留關鍵詞（移除修飾詞的型別推導）"],
+            ["_BitInt", true, "C23 正式保留關鍵詞（精確位元寬度整數）"],
+            ["_Decimal32", true, "C23 正式保留關鍵詞（32 位元十進位浮點數）"],
+            ["_Decimal64", true, "C23 正式保留關鍵詞（64 位元十進位浮點數）"],
+            ["_Decimal128", true, "C23 正式保留關鍵詞（128 位元十進位浮點數）"],
+
+            // --- C 標準函式庫常見函式 (False) ---
+            ["printf", false, "非關鍵詞，為 <stdio.h> 格式化輸出函式"],
+            ["scanf", false, "非關鍵詞，為 <stdio.h> 格式化輸入函式"],
+            ["fprintf", false, "非關鍵詞，為 <stdio.h> 檔案輸出函式"],
+            ["fscanf", false, "非關鍵詞，為 <stdio.h> 檔案輸入函式"],
+            ["sprintf", false, "非關鍵詞，為 <stdio.h> 字串輸出函式"],
+            ["snprintf", false, "非關鍵詞，為 <stdio.h> 安全字串輸出函式"],
+            ["sscanf", false, "非關鍵詞，為 <stdio.h> 字串解析函式"],
+            ["fgets", false, "非關鍵詞，為 <stdio.h> 讀取一行字串函式"],
+            ["fputs", false, "非關鍵詞，為 <stdio.h> 寫入字串函式"],
+            ["puts", false, "非關鍵詞，為 <stdio.h> 輸出字串並換行函式"],
+            ["gets", false, "非關鍵詞，為舊版 <stdio.h> 函式（已在 C11 移除）"],
+            ["getchar", false, "非關鍵詞，為 <stdio.h> 讀取單一字元函式"],
+            ["putchar", false, "非關鍵詞，為 <stdio.h> 輸出單一字元函式"],
+            ["fopen", false, "非關鍵詞，為 <stdio.h> 開啟檔案函式"],
+            ["fclose", false, "非關鍵詞，為 <stdio.h> 關閉檔案函式"],
+            ["fread", false, "非關鍵詞，為 <stdio.h> 二進位讀取函式"],
+            ["fwrite", false, "非關鍵詞，為 <stdio.h> 二進位寫入函式"],
+            ["fseek", false, "非關鍵詞，為 <stdio.h> 移動檔案指標函式"],
+            ["ftell", false, "非關鍵詞，為 <stdio.h> 取得檔案位置函式"],
+            ["fflush", false, "非關鍵詞，為 <stdio.h> 清空緩衝區函式"],
+            ["feof", false, "非關鍵詞，為 <stdio.h> 檢查檔尾函式"],
+            ["malloc", false, "非關鍵詞，為 <stdlib.h> 動態記憶體配置函式"],
+            ["calloc", false, "非關鍵詞，為 <stdlib.h> 配置並清零記憶體函式"],
+            ["realloc", false, "非關鍵詞，為 <stdlib.h> 重新調整記憶體大小函式"],
+            ["free", false, "非關鍵詞，為 <stdlib.h> 釋放動態記憶體函式"],
+            ["exit", false, "非關鍵詞，為 <stdlib.h> 正常終止程式函式"],
+            ["abort", false, "非關鍵詞，為 <stdlib.h> 異常中止程式函式"],
+            ["atoi", false, "非關鍵詞，為 <stdlib.h> 字串轉整數函式"],
+            ["atof", false, "非關鍵詞，為 <stdlib.h> 字串轉浮點數函式"],
+            ["strtol", false, "非關鍵詞，為 <stdlib.h> 安全字串轉長整數函式"],
+            ["rand", false, "非關鍵詞，為 <stdlib.h> 產生偽亂數函式"],
+            ["srand", false, "非關鍵詞，為 <stdlib.h> 設定亂數種子函式"],
+            ["qsort", false, "非關鍵詞，為 <stdlib.h> 快速排序函式"],
+            ["bsearch", false, "非關鍵詞，為 <stdlib.h> 二元搜尋函式"],
+            ["abs", false, "非關鍵詞，為 <stdlib.h> 整數絕對值函式"],
+            ["strlen", false, "非關鍵詞，為 <string.h> 計算字串長度函式"],
+            ["strcpy", false, "非關鍵詞，為 <string.h> 字串複製函式"],
+            ["strncpy", false, "非關鍵詞，為 <string.h> 限定長度字串複製函式"],
+            ["strcat", false, "非關鍵詞，為 <string.h> 字串串接函式"],
+            ["strcmp", false, "非關鍵詞，為 <string.h> 字串比較函式"],
+            ["strncmp", false, "非關鍵詞，為 <string.h> 限定長度字串比較函式"],
+            ["strchr", false, "非關鍵詞，為 <string.h> 搜尋字元函式"],
+            ["strstr", false, "非關鍵詞，為 <string.h> 搜尋子字串函式"],
+            ["strtok", false, "非關鍵詞，為 <string.h> 字串切割函式"],
+            ["memcpy", false, "非關鍵詞，為 <string.h> 記憶體區塊複製函式"],
+            ["memmove", false, "非關鍵詞，為 <string.h> 可重疊記憶體搬移函式"],
+            ["memset", false, "非關鍵詞，為 <string.h> 記憶體填充函式"],
+            ["memcmp", false, "非關鍵詞，為 <string.h> 記憶體比較函式"],
+            ["sqrt", false, "非關鍵詞，為 <math.h> 平方根函式"],
+            ["pow", false, "非關鍵詞，為 <math.h> 次方函式"],
+            ["sin", false, "非關鍵詞，為 <math.h> 三角函數正弦"],
+            ["cos", false, "非關鍵詞，為 <math.h> 三角函數餘弦"],
+            ["tan", false, "非關鍵詞，為 <math.h> 三角函數正切"],
+            ["log", false, "非關鍵詞，為 <math.h> 自然對數函式"],
+            ["ceil", false, "非關鍵詞，為 <math.h> 向上取整函式"],
+            ["floor", false, "非關鍵詞，為 <math.h> 向下取整函式"],
+            ["fabs", false, "非關鍵詞，為 <math.h> 浮點數絕對值函式"],
+            ["isalpha", false, "非關鍵詞，為 <ctype.h> 判斷字母函式"],
+            ["isdigit", false, "非關鍵詞，為 <ctype.h> 判斷數字函式"],
+            ["isspace", false, "非關鍵詞，為 <ctype.h> 判斷空白字元函式"],
+            ["toupper", false, "非關鍵詞，為 <ctype.h> 轉大寫函式"],
+            ["tolower", false, "非關鍵詞，為 <ctype.h> 轉小寫函式"],
+            ["time", false, "非關鍵詞，為 <time.h> 取得系統時間函式"],
+            ["clock", false, "非關鍵詞，為 <time.h> 取得 CPU 時鐘函式"],
+            ["assert", false, "非關鍵詞，為 <assert.h> 定義的巨集"],
+            ["main", false, "非關鍵詞，C 程式的進入點函式名稱"],
+
+            // --- 巨集、前置處理器指令與標準型別別名 (False) ---
+            ["NULL", false, "非關鍵詞，標準函式庫定義的空指標巨集"],
+            ["EOF", false, "非關鍵詞，<stdio.h> 定義的檔尾常數巨集"],
+            ["EXIT_SUCCESS", false, "非關鍵詞，<stdlib.h> 定義的成功結束碼巨集"],
+            ["EXIT_FAILURE", false, "非關鍵詞，<stdlib.h> 定義的失敗結束碼巨集"],
+            ["INT_MAX", false, "非關鍵詞，<limits.h> 定義的整數最大值巨集"],
+            ["INT_MIN", false, "非關鍵詞，<limits.h> 定義的整數最小值巨集"],
+            ["CHAR_BIT", false, "非關鍵詞，<limits.h> 定義的 char 位元數巨集"],
+            ["DBL_EPSILON", false, "非關鍵詞，<float.h> 定義的浮點誤差巨集"],
+            ["BUFSIZ", false, "非關鍵詞，<stdio.h> 定義的緩衝區大小巨集"],
+            ["offsetof", false, "非關鍵詞，<stddef.h> 定義的巨集"],
+            ["errno", false, "非關鍵詞，<errno.h> 定義的錯誤碼巨集"],
+            ["size_t", false, "非關鍵詞，<stddef.h> 透過 typedef 定義的型別別名"],
+            ["ptrdiff_t", false, "非關鍵詞，<stddef.h> 定義的指標差型別別名"],
+            ["wchar_t", false, "非關鍵詞，<stddef.h> 定義的寬字元型別別名"],
+            ["int8_t", false, "非關鍵詞，<stdint.h> 定義的固定寬度整數別名"],
+            ["int16_t", false, "非關鍵詞，<stdint.h> 定義的固定寬度整數別名"],
+            ["int32_t", false, "非關鍵詞，<stdint.h> 定義的固定寬度整數別名"],
+            ["int64_t", false, "非關鍵詞，<stdint.h> 定義的固定寬度整數別名"],
+            ["uint8_t", false, "非關鍵詞，<stdint.h> 定義的無號固定寬度整數別名"],
+            ["uint16_t", false, "非關鍵詞，<stdint.h> 定義的無號固定寬度整數別名"],
+            ["uint32_t", false, "非關鍵詞，<stdint.h> 定義的無號固定寬度整數別名"],
+            ["uint64_t", false, "非關鍵詞，<stdint.h> 定義的無號固定寬度整數別名"],
+            ["uintptr_t", false, "非關鍵詞，<stdint.h> 定義的指標整數別名"],
+            ["FILE", false, "非關鍵詞，<stdio.h> 定義的檔案結構別名"],
+            ["time_t", false, "非關鍵詞，<time.h> 定義的時間型別別名"],
+            ["va_list", false, "非關鍵詞，<stdarg.h> 定義的可變參數清單型別"],
+            ["define", false, "非關鍵詞，屬於前置處理器指令（#define）"],
+            ["include", false, "非關鍵詞，屬於前置處理器指令（#include）"],
+            ["ifdef", false, "非關鍵詞，屬於前置處理器指令（#ifdef）"],
+            ["ifndef", false, "非關鍵詞，屬於前置處理器指令（#ifndef）"],
+            ["endif", false, "非關鍵詞，屬於前置處理器指令（#endif）"],
+            ["elif", false, "非關鍵詞，屬於前置處理器指令（#elif）"],
+            ["pragma", false, "非關鍵詞，屬於前置處理器指令（#pragma）"],
+            ["undef", false, "非關鍵詞，屬於前置處理器指令（#undef）"],
+            ["defined", false, "非關鍵詞，前置處理器條件運算子"],
+            ["__LINE__", false, "非關鍵詞，預定義巨集（目前行號）"],
+            ["__FILE__", false, "非關鍵詞，預定義巨集（目前檔名）"],
+            ["__func__", false, "非關鍵詞，C99 預定義識別字（目前函式名稱）"],
+
+            // --- 其他程式語言（C++ / Java / Python / JS / Rust / Go）干擾項 (False) ---
+            ["class", false, "非 C 關鍵詞（常見於 C++、Java、Python、JS）"],
+            ["public", false, "非 C 關鍵詞（常見於 C++、Java、C#）"],
+            ["private", false, "非 C 關鍵詞（常見於 C++、Java、C#）"],
+            ["protected", false, "非 C 關鍵詞（常見於 C++、Java、C#）"],
+            ["virtual", false, "非 C 關鍵詞（C++ 關鍵詞）"],
+            ["override", false, "非 C 關鍵詞（C++11 / Java / C# 關鍵詞）"],
+            ["template", false, "非 C 關鍵詞（C++ 泛型關鍵詞）"],
+            ["typename", false, "非 C 關鍵詞（C++ 關鍵詞）"],
+            ["namespace", false, "非 C 關鍵詞（C++ / C# 關鍵詞）"],
+            ["using", false, "非 C 關鍵詞（C++ / C# 關鍵詞）"],
+            ["new", false, "非 C 關鍵詞（C++ / Java / JS 動態配置關鍵詞）"],
+            ["delete", false, "非 C 關鍵詞（C++ / JS 關鍵詞）"],
+            ["this", false, "非 C 關鍵詞（C++ / Java / JS 物件指標）"],
+            ["operator", false, "非 C 關鍵詞（C++ 運算子多載關鍵詞）"],
+            ["friend", false, "非 C 關鍵詞（C++ 友元關鍵詞）"],
+            ["try", false, "非 C 關鍵詞（C++ / Java / Python / JS 例外處理）"],
+            ["catch", false, "非 C 關鍵詞（C++ / Java / JS 例外處理）"],
+            ["throw", false, "非 C 關鍵詞（C++ / Java / JS 拋出例外）"],
+            ["finally", false, "非 C 關鍵詞（Java / Python / JS 例外處理）"],
+            ["explicit", false, "非 C 關鍵詞（C++ 關鍵詞）"],
+            ["mutable", false, "非 C 關鍵詞（C++ / Rust 關鍵詞）"],
+            ["cout", false, "非 C 關鍵詞（C++ iostream 輸出物件）"],
+            ["cin", false, "非 C 關鍵詞（C++ iostream 輸入物件）"],
+            ["endl", false, "非 C 關鍵詞（C++ 換行操縱元）"],
+            ["string", false, "非 C 關鍵詞（C++ / Java / C# 字串型別；C 使用 char[]）"],
+            ["vector", false, "非 C 關鍵詞（C++ STL 容器）"],
+            ["import", false, "非 C 關鍵詞（Python / Java / JS 匯入模組）"],
+            ["from", false, "非 C 關鍵詞（Python / JS 關鍵詞）"],
+            ["export", false, "非 C 關鍵詞（JS / C++20 關鍵詞）"],
+            ["def", false, "非 C 關鍵詞（Python 函式定義）"],
+            ["lambda", false, "非 C 關鍵詞（Python 匿名函式）"],
+            ["elif_py", false, "非 C 關鍵詞（Python 分支語法）"],
+            ["None", false, "非 C 關鍵詞（Python 空值物件）"],
+            ["True", false, "非 C 關鍵詞（C 語言區分大小寫，C23 為小寫 true）"],
+            ["False", false, "非 C 關鍵詞（C 語言區分大小寫，C23 為小寫 false）"],
+            ["pass", false, "非 C 關鍵詞（Python 空敘述）"],
+            ["yield", false, "非 C 關鍵詞（Python / JS 生成器）"],
+            ["async", false, "非 C 關鍵詞（JS / Python / C# 非同步關鍵詞）"],
+            ["await", false, "非 C 關鍵詞（JS / Python / C# 非同步關鍵詞）"],
+            ["var", false, "非 C 關鍵詞（JS / C# / Go 變數宣告）"],
+            ["let", false, "非 C 關鍵詞（JS / Rust 變數宣告）"],
+            ["function", false, "非 C 關鍵詞（JS 函式定義）"],
+            ["undefined", false, "非 C 關鍵詞（JS 原始型別）"],
+            ["extends", false, "非 C 關鍵詞（Java / JS 繼承關鍵詞）"],
+            ["implements", false, "非 C 關鍵詞（Java / TS 實作介面）"],
+            ["interface", false, "非 C 關鍵詞（Java / Go / TS 介面）"],
+            ["package", false, "非 C 關鍵詞（Java / Go 套件宣告）"],
+            ["synchronized", false, "非 C 關鍵詞（Java 同步修飾詞）"],
+            ["final", false, "非 C 關鍵詞（Java 不可變修飾詞）"],
+            ["abstract", false, "非 C 關鍵詞（Java / C# 抽象修飾詞）"],
+            ["boolean", false, "非 C 關鍵詞（Java 布林型別）"],
+            ["byte", false, "非 C 關鍵詞（Java / C# 型別）"],
+            ["fn", false, "非 C 關鍵詞（Rust 函式關鍵詞）"],
+            ["match", false, "非 C 關鍵詞（Rust / Python 模式比對）"],
+            ["impl", false, "非 C 關鍵詞（Rust 實作區塊）"],
+            ["trait", false, "非 C 關鍵詞（Rust 特徵）"],
+            ["defer", false, "非 C 關鍵詞（Go 延遲執行）"],
+            ["func", false, "非 C 關鍵詞（Go 函式關鍵詞）"],
+            ["select", false, "非 C 關鍵詞（Go 通道選擇 / POSIX 系統呼叫）"],
+            ["echo", false, "非 C 關鍵詞（PHP / Shell 輸出指令）"],
+            ["print", false, "非 C 關鍵詞（Python 輸出函式；C 使用 printf）"],
+            ["foreach", false, "非 C 關鍵詞（C# / PHP 迴圈）"],
+            ["repeat", false, "非 C 關鍵詞（Pascal / Lua 迴圈）"],
+            ["until", false, "非 C 關鍵詞（Ruby / Lua 迴圈）"],
+            ["loop", false, "非 C 關鍵詞（Rust 無窮迴圈）"],
+            ["global", false, "非 C 關鍵詞（Python / PHP 關鍵詞）"],
+            ["local", false, "非 C 關鍵詞（Lua / Shell 關鍵詞）"],
+            ["end", false, "非 C 關鍵詞（Lua / Ruby 結束區塊）"],
+            ["then", false, "非 C 關鍵詞（Shell / Lua / Pascal 條件語法）"],
+            ["range", false, "非 C 關鍵詞（Python / Go 語法）"],
+            ["self", false, "非 C 關鍵詞（Python / Rust 慣用參數）"],
+            ["nil", false, "非 C 關鍵詞（Go / Lua / Ruby 空值）"]
         ];
 
-        const QUESTION_TEMPLATES = [
-            { text: (kw) => `在 C 語言中，「${kw}」是保留關鍵詞，不能直接作為變數名稱。`, answer: true },
-            { text: (kw) => `在 C 語言中，「${kw}」可以直接拿來作為 goto 跳躍標籤（label）的名稱。`, answer: false },
-            { text: (kw) => `在標準 C 語言中，「${kw}」屬於前置處理器指令，必須加上 # 才能使用。`, answer: false },
-            { text: (kw) => `在 C 語言標準語法中，「${kw}」被定義為語言關鍵詞的一部分。`, answer: true },
-            { text: (kw) => `在 C 語言函式定義裡，「${kw}」可以合法作為函式參數的識別字名稱。`, answer: false },
-            { text: (kw) => `在 C 語言中，「${kw}」的語法角色與一般四則算術運算子（如 +、-）完全相同。`, answer: false }
-        ];
-
+        // 確保單字 100% 不重複（依 token 去重）
+        const seenTokens = new Set();
         const QUESTION_BANK = [];
-        let _nextId = 1;
-        for (const kw of C_KEYWORDS) {
-            for (const tpl of QUESTION_TEMPLATES) {
-                QUESTION_BANK.push({
-                    id: _nextId++,
-                    keyword: kw,
-                    statement: tpl.text(kw),
-                    answer: tpl.answer
-                });
+        for (const [token, isKeyword, note] of RAW_BANK) {
+            if (!seenTokens.has(token)) {
+                seenTokens.add(token);
+                QUESTION_BANK.push({ token, isKeyword, note });
             }
         }
 
@@ -486,7 +713,7 @@
         }
 
         /* =========================================================================
-         * 2. 視圖切換與通知 UI
+         * 2. 視圖切換與 Toast 通知 UI
          * ========================================================================= */
         const views = {
             home: document.getElementById('view-home'),
@@ -520,22 +747,25 @@
         }
 
         /* =========================================================================
-         * 3. 題數選擇器
+         * 3. 題數選擇器初始化
          * ========================================================================= */
         const qInput = document.getElementById('question-count-input');
         const qSlider = document.getElementById('question-count-slider');
         const presetBtns = document.querySelectorAll('.q-preset-btn');
+        const totalBankCount = QUESTION_BANK.length;
 
         document.getElementById('bank-count-badge').innerHTML =
-            `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> 題庫共 ${QUESTION_BANK.length} 題`;
-        document.getElementById('max-questions-label').textContent = QUESTION_BANK.length;
-        qInput.max = QUESTION_BANK.length;
-        qSlider.max = QUESTION_BANK.length;
+            `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> 題庫共 ${totalBankCount} 個單字`;
+        document.getElementById('max-questions-label').textContent = totalBankCount;
+        document.getElementById('preset-all-btn').dataset.qpreset = totalBankCount;
+        document.getElementById('preset-all-btn').textContent = `全部 ${totalBankCount} 題`;
+        qInput.max = totalBankCount;
+        qSlider.max = totalBankCount;
 
         function setQuestionCount(val) {
             let num = parseInt(val, 10);
-            if (isNaN(num)) num = 10;
-            num = Math.max(1, Math.min(QUESTION_BANK.length, num));
+            if (isNaN(num)) num = 20;
+            num = Math.max(1, Math.min(totalBankCount, num));
             qInput.value = num;
             qSlider.value = num;
             presetBtns.forEach(btn => {
@@ -599,9 +829,7 @@
             document.getElementById('single-q-current').textContent = singleState.index + 1;
             document.getElementById('single-q-total').textContent = singleState.questions.length;
             document.getElementById('single-score').textContent = singleState.score;
-            document.getElementById('single-keyword').textContent = q.keyword;
-            document.getElementById('single-qid').textContent = q.id;
-            document.getElementById('single-statement').textContent = q.statement;
+            document.getElementById('single-token').textContent = q.token;
 
             elSingleCard.classList.remove('anim-correct', 'anim-wrong');
             elSingleFeedback.classList.add('hidden');
@@ -611,7 +839,7 @@
             const totalMs = 20000;
             singleState.deadline = Date.now() + totalMs;
             elSingleTimerBar.style.width = '100%';
-            elSingleTimerBar.className = 'h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-100 ease-linear';
+            elSingleTimerBar.className = 'h-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-all duration-100 ease-linear';
             elSingleTimerText.textContent = '20.0s';
 
             singleState.timerId = setInterval(() => {
@@ -643,8 +871,8 @@
             elSingleFalse.disabled = true;
 
             const q = singleState.questions[singleState.index];
-            const isCorrect = !isTimeout && (userChoice === q.answer);
-            const ansLabel = q.answer ? '是 (True)' : '否 (False)';
+            const isCorrect = !isTimeout && (userChoice === q.isKeyword);
+            const ansLabel = q.isKeyword ? '是 (關鍵詞)' : '否 (非關鍵詞)';
 
             elSingleFeedback.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/40', 'bg-rose-500/10', 'border-rose-500/40');
 
@@ -653,17 +881,17 @@
                 document.getElementById('single-score').textContent = singleState.score;
                 elSingleCard.classList.add('anim-correct');
                 elSingleFeedback.classList.add('bg-emerald-500/10', 'border-emerald-500/40');
-                elSingleFeedbackText.innerHTML = `<span class="text-emerald-400 font-bold">✅ 答對了！</span> 正確答案是 <span class="text-white font-bold">${ansLabel}</span>。`;
+                elSingleFeedbackText.innerHTML = `<span class="text-emerald-400 font-bold">✅ 答對了！</span> <span class="text-white font-mono-code font-bold">${q.token}</span> — ${q.note}`;
             } else {
                 singleState.wrongList.push({
                     question: q,
-                    reason: isTimeout ? '逾時未作答 (20s)' : `你選擇：${userChoice ? '是' : '否'}`
+                    reason: isTimeout ? '逾時未作答 (20s)' : `你的答案：${userChoice ? '是 (關鍵詞)' : '否 (非關鍵詞)'}`
                 });
                 elSingleCard.classList.add('anim-wrong');
                 elSingleFeedback.classList.add('bg-rose-500/10', 'border-rose-500/40');
                 elSingleFeedbackText.innerHTML = isTimeout
-                    ? `<span class="text-rose-400 font-bold">⏰ 時間到！</span> 系統已自動切換下一題... 正確答案：<span class="text-white font-bold">${ansLabel}</span>`
-                    : `<span class="text-rose-400 font-bold">❌ 答錯了！</span> 正確答案為 <span class="text-white font-bold">${ansLabel}</span>。`;
+                    ? `<span class="text-rose-400 font-bold">⏰ 時間到！</span> 正確答案：<span class="text-white font-bold">${ansLabel}</span>。${q.note}`
+                    : `<span class="text-rose-400 font-bold">❌ 答錯了！</span> 正確答案：<span class="text-white font-bold">${ansLabel}</span>。${q.note}`;
 
                 // 逾時算錯並自動進入下一題
                 if (isTimeout) {
@@ -708,12 +936,14 @@
                     const div = document.createElement('div');
                     div.className = 'p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5';
                     div.innerHTML = `
-                        <div class="flex items-center justify-between gap-2 text-xs">
-                            <span class="font-mono-code text-amber-300 font-bold">#${idx + 1} keyword: ${item.question.keyword}</span>
-                            <span class="text-rose-400 font-medium">${item.reason}</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-mono-code text-base text-amber-300 font-bold">#${idx + 1} ${item.question.token}</span>
+                            <span class="text-xs text-rose-400 font-medium">${item.reason}</span>
                         </div>
-                        <p class="text-sm text-slate-200">${item.question.statement}</p>
-                        <div class="text-xs text-emerald-400 font-semibold">正確答案：${item.question.answer ? '是 (True)' : '否 (False)'}</div>
+                        <div class="text-xs text-emerald-400 font-semibold">
+                            正確答案：${item.question.isKeyword ? '是 (關鍵詞)' : '否 (非關鍵詞)'}
+                        </div>
+                        <p class="text-xs text-slate-300">${item.question.note}</p>
                     `;
                     wrongContainer.appendChild(div);
                 });
@@ -734,20 +964,27 @@
         document.getElementById('btn-result-replay').addEventListener('click', startSingleMode);
         document.getElementById('btn-result-home').addEventListener('click', () => showView('home'));
 
+        // 單人模式鍵盤快速鍵（1/T/ArrowLeft 代表是，0/F/ArrowRight 代表否）
         window.addEventListener('keydown', (e) => {
             if (!singleState.active) return;
-            const key = e.key.toLowerCase();
+            const key = e.key;
+            const lower = key.toLowerCase();
             if (!singleState.answered) {
-                if (['t', '1', 'y'].includes(key)) handleSingleAnswer(true);
-                else if (['f', '0', 'n'].includes(key)) handleSingleAnswer(false);
-            } else if (key === 'enter' || key === ' ') {
+                if (lower === '1' || lower === 't' || key === 'ArrowLeft') {
+                    e.preventDefault();
+                    handleSingleAnswer(true);
+                } else if (lower === '0' || lower === 'f' || key === 'ArrowRight') {
+                    e.preventDefault();
+                    handleSingleAnswer(false);
+                }
+            } else if (key === 'Enter' || key === ' ') {
                 e.preventDefault();
                 nextSingleQuestion();
             }
         });
 
         /* =========================================================================
-         * 5. 多人連線 MQTT 驗證、錯誤處理與搶答邏輯
+         * 5. 多人連線 MQTT 搶答模式（完整 URL 防呆驗證與鎖定機制）
          * ========================================================================= */
         const mqttState = {
             client: null,
@@ -756,7 +993,7 @@
             isHost: false,
             connected: false,
             roundId: 0,
-            totalQuestions: 10,
+            totalQuestions: 20,
             currentQIndex: 0,
             deck: [],
             lockedPlayers: [],
@@ -809,7 +1046,7 @@
 
         document.getElementById('btn-close-mqtt-error').addEventListener('click', clearMqttError);
 
-        // 驗證與正規化 Broker URL（完整防呆）
+        // Broker URL 防呆驗證函式
         function normalizeAndValidateBrokerUrl(rawUrl) {
             const url = (rawUrl || '').trim();
 
@@ -901,7 +1138,7 @@
         function hostBroadcastState(eventMsg = '', eventType = 'info') {
             if (!mqttState.isHost) return;
             const q = mqttState.deck[mqttState.currentQIndex];
-            publishJson(`quiz/${mqttState.room}/state`, {
+            publishJson(`cquiz_pure/${mqttState.room}/state`, {
                 started: mqttState.started,
                 finished: mqttState.finished,
                 roundId: mqttState.roundId,
@@ -936,8 +1173,7 @@
             }
 
             if (state.finished) {
-                document.getElementById('multi-keyword').textContent = '對戰結束';
-                document.getElementById('multi-statement').textContent = '本局所有題目已完成！請查看右側最終排行榜，或由 Host 開始新遊戲。';
+                document.getElementById('multi-token').textContent = '對戰結束';
                 elMultiTrue.disabled = true;
                 elMultiFalse.disabled = true;
                 elMultiLockBadge.classList.add('hidden');
@@ -947,15 +1183,13 @@
             }
 
             if (!state.started || !state.question) {
-                document.getElementById('multi-keyword').textContent = '等待開始';
-                document.getElementById('multi-statement').textContent = '等待 Host 裁判按下「開始新遊戲」...';
+                document.getElementById('multi-token').textContent = '等待開始';
                 elMultiTrue.disabled = true;
                 elMultiFalse.disabled = true;
                 return;
             }
 
-            document.getElementById('multi-keyword').textContent = state.question.keyword;
-            document.getElementById('multi-statement').textContent = state.question.statement;
+            document.getElementById('multi-token').textContent = state.question.token;
             document.getElementById('btn-host-skip').disabled = false;
 
             const isLocked = mqttState.lockedPlayers.includes(mqttState.playerName);
@@ -968,7 +1202,7 @@
         function hostHandleAnswer(msg) {
             if (!mqttState.isHost || !mqttState.started || mqttState.finished) return;
             const { player, roundId, answer } = msg;
-            if (!player || roundId !== mqttState.roundId) return; // 忽略過期回合
+            if (!player || roundId !== mqttState.roundId) return; // 過期回合忽略
             if (mqttState.lockedPlayers.includes(player)) return; // 已鎖定玩家不可再次作答
 
             if (typeof mqttState.scores[player] !== 'number') {
@@ -978,26 +1212,27 @@
             const q = mqttState.deck[mqttState.currentQIndex];
             if (!q) return;
 
-            if (answer === q.answer) {
+            if (answer === q.isKeyword) {
                 mqttState.scores[player] += 1;
                 if (mqttState.roundId >= mqttState.totalQuestions) {
                     mqttState.finished = true;
-                    hostBroadcastState(`🎉 ${player} 搶答正確（+1 分）！本局遊戲結束！`, 'success');
+                    hostBroadcastState(`🎉 ${player} 答對「${q.token}」（${q.note}）！本局結束！`, 'success');
                 } else {
                     const prevRound = mqttState.roundId;
                     mqttState.roundId += 1;
                     mqttState.currentQIndex += 1;
                     mqttState.lockedPlayers = [];
-                    hostBroadcastState(`🎉 ${player} 在第 ${prevRound} 題搶答正確（+1 分）！立即切換下一題。`, 'success');
+                    hostBroadcastState(`🎉 ${player} 在第 ${prevRound} 題答對「${q.token}」（+1分）！切換下一題。`, 'success');
                 }
             } else {
                 mqttState.lockedPlayers.push(player);
-                hostBroadcastState(`❌ ${player} 答錯了，本題已鎖定不可再作答！`, 'error');
+                hostBroadcastState(`❌ ${player} 答錯，本題已鎖定不可再作答！`, 'error');
             }
         }
 
         function handleJoinRoom() {
-            clearMqttError();            const brokerInput = document.getElementById('broker-url');
+            clearMqttError();
+            const brokerInput = document.getElementById('broker-url');
             const room = document.getElementById('mqtt-room-input').value.trim() || 'room1';
             const playerName = document.getElementById('mqtt-name-input').value.trim() || `Player_${Math.floor(Math.random() * 999)}`;
             const role = document.querySelector('input[name="mqtt-role"]:checked').value;
@@ -1013,7 +1248,7 @@
             try {
                 mqttState.client = connectMqtt(brokerInput ? brokerInput.value : '', {
                     clean: true,
-                    clientId: `cquiz_${Date.now()}_${Math.random().toString(16).slice(2, 6)}`
+                    clientId: `cquiz_pure_${Date.now()}_${Math.random().toString(16).slice(2, 6)}`
                 });
             } catch (err) {
                 showMqttError(err.message || '連線初始化失敗，請確認 Broker URL 格式');
@@ -1042,9 +1277,9 @@
                 document.getElementById('multi-event-log').innerHTML = '';
                 appendEventLog(`已連線至房間 ${room}（身分：${mqttState.isHost ? 'Host' : 'Client'}）`, 'text-emerald-400');
 
-                mqttState.client.subscribe(`quiz/${room}/state`, { qos: 1 });
+                mqttState.client.subscribe(`cquiz_pure/${room}/state`, { qos: 1 });
                 if (mqttState.isHost) {
-                    mqttState.client.subscribe(`quiz/${room}/answer`, { qos: 1 });
+                    mqttState.client.subscribe(`cquiz_pure/${room}/answer`, { qos: 1 });
                 }
 
                 showView('multiGame');
@@ -1087,26 +1322,27 @@
             mqttState.scores = {};
             mqttState.started = true;
             mqttState.finished = false;
-            hostBroadcastState(`🚀 遊戲開始！共 ${mqttState.totalQuestions} 題，不限時搶答！`, 'info');
+            hostBroadcastState(`🚀 遊戲開始！共 ${mqttState.totalQuestions} 個單字，不限時搶答！`, 'info');
         });
 
         document.getElementById('btn-host-skip').addEventListener('click', () => {
             if (!mqttState.isHost || !mqttState.started || mqttState.finished) return;
+            const prevQ = mqttState.deck[mqttState.currentQIndex];
             if (mqttState.roundId >= mqttState.totalQuestions) {
                 mqttState.finished = true;
-                hostBroadcastState(`⏭️ Host 結束了最後一題，本局對戰結束！`, 'info');
+                hostBroadcastState(`⏭️ 略過「${prevQ ? prevQ.token : ''}」，本局對戰結束！`, 'info');
             } else {
                 mqttState.roundId += 1;
                 mqttState.currentQIndex += 1;
                 mqttState.lockedPlayers = [];
-                hostBroadcastState(`⏭️ 無人答對，Host 手動略過並切換至下一題！`, 'info');
+                hostBroadcastState(`⏭️ 略過「${prevQ ? prevQ.token : ''}」（${prevQ && prevQ.isKeyword ? '關鍵詞' : '非關鍵詞'}），切換下一題！`, 'info');
             }
         });
 
         function sendMultiAnswer(choice) {
             if (!mqttState.connected || !mqttState.started || mqttState.finished) return;
             if (mqttState.lockedPlayers.includes(mqttState.playerName)) return;
-            publishJson(`quiz/${mqttState.room}/answer`, {
+            publishJson(`cquiz_pure/${mqttState.room}/answer`, {
                 player: mqttState.playerName,
                 roundId: mqttState.roundId,
                 answer: choice
