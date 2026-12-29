@@ -894,7 +894,7 @@
         }
 
         /* =========================================================================
-         * 2. 錯題庫持久化 (localStorage)
+         * 3. 錯題庫持久化 (localStorage)
          * ========================================================================= */
         const WRONG_STORAGE_KEY = 'c_keyword_quiz_wrong_bank_v1';
         let wrongFilter = 'all';
@@ -980,20 +980,20 @@
                     <div class="space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-mono-code font-extrabold text-xl text-amber-300">${item.word}</span>
+                                <span class="font-mono-code font-extrabold text-xl text-amber-300">${escapeHtml(item.word)}</span>
                                 <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${item.isKeyword ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
                                     ${item.isKeyword ? '是關鍵詞' : '非關鍵詞'}
                                 </span>
                             </div>
-                            <button data-delword="${item.word}" class="btn-del-wrong px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-300 hover:bg-rose-950/60 transition" title="刪除此筆錯題">
+                            <button data-delword="${escapeHtml(item.word)}" class="btn-del-wrong px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-300 hover:bg-rose-950/60 transition" title="刪除此筆錯題">
                                 ✕
                             </button>
                         </div>
                         <div class="flex items-center gap-2 text-[11px]">
-                            <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-300">${item.category}</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-300">${escapeHtml(item.category)}</span>
                             <span class="text-rose-400 font-semibold">累計答錯 ${item.count || 1} 次</span>
                         </div>
-                        <p class="text-xs text-slate-300 leading-relaxed">${item.explanation}</p>
+                        <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.explanation)}</p>
                     </div>
                 </div>
             `).join('');
@@ -1008,7 +1008,7 @@
         }
 
         /* =========================================================================
-         * 3. 頁籤與視圖切換 + Toast 通知
+         * 4. 頁籤與視圖切換 + Toast 通知
          * ========================================================================= */
         const singleState = {
             active: false,
@@ -1224,7 +1224,7 @@
                 document.getElementById('single-score').textContent = singleState.score;
                 elSingleCard.classList.add('anim-correct');
                 elSingleFeedback.classList.add('bg-emerald-500/10', 'border-emerald-500/40');
-                elSingleFeedbackText.innerHTML = `<span class="text-emerald-400 font-bold">✅ 答對了！</span> <span class="text-white font-mono-code font-bold">${q.word}</span> — ${q.explanation}`;
+                elSingleFeedbackText.innerHTML = `<span class="text-emerald-400 font-bold">✅ 答對了！</span> <span class="text-white font-mono-code font-bold">${escapeHtml(q.word)}</span> — ${escapeHtml(q.explanation)}`;
 
                 if (singleState.isWrongPractice) {
                     const btnRem = document.getElementById('btn-remove-current-wrong');
@@ -1241,8 +1241,8 @@
                 elSingleCard.classList.add('anim-wrong');
                 elSingleFeedback.classList.add('bg-rose-500/10', 'border-rose-500/40');
                 elSingleFeedbackText.innerHTML = isTimeout
-                    ? `<span class="text-rose-400 font-bold">⏰ 時間到！</span> 已加入錯題庫。正確答案：<span class="text-white font-bold">${ansLabel}</span>。${q.explanation}`
-                    : `<span class="text-rose-400 font-bold">❌ 答錯了！</span> 已加入錯題庫。正確答案：<span class="text-white font-bold">${ansLabel}</span>。${q.explanation}`;
+                    ? `<span class="text-rose-400 font-bold">⏰ 時間到！</span> 已加入錯題庫。正確答案：<span class="text-white font-bold">${ansLabel}</span>。${escapeHtml(q.explanation)}`
+                    : `<span class="text-rose-400 font-bold">❌ 答錯了！</span> 已加入錯題庫。正確答案：<span class="text-white font-bold">${ansLabel}</span>。${escapeHtml(q.explanation)}`;
 
                 if (isTimeout) {
                     setTimeout(() => {
@@ -1288,13 +1288,13 @@
                     div.className = 'p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5';
                     div.innerHTML = `
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="font-mono-code text-base text-amber-300 font-bold">#${idx + 1} ${item.question.word}</span>
-                            <span class="text-xs text-rose-400 font-medium">${item.reason}</span>
+                            <span class="font-mono-code text-base text-amber-300 font-bold">#${idx + 1} ${escapeHtml(item.question.word)}</span>
+                            <span class="text-xs text-rose-400 font-medium">${escapeHtml(item.reason)}</span>
                         </div>
                         <div class="text-xs text-emerald-400 font-semibold">
                             正確答案：${item.question.isKeyword ? '是 (關鍵詞)' : '否 (非關鍵詞)'}
                         </div>
-                        <p class="text-xs text-slate-300">${item.question.explanation}</p>
+                        <p class="text-xs text-slate-300">${escapeHtml(item.question.explanation)}</p>
                     `;
                     wrongContainer.appendChild(div);
                 });
@@ -1377,6 +1377,12 @@
         });
         document.getElementById('btn-cancel-clear-wrong').addEventListener('click', () => {
             document.getElementById('clear-wrong-confirm').classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-clear-wrong').addEventListener('click', () => {
+            saveWrongBank([]);
+            document.getElementById('clear-wrong-confirm').classList.add('hidden');
+            renderWrongBank();
+            showToast('已清空所有錯題紀錄', 'info');
         });
 
         // 學習導覽搜尋與分類篩選
@@ -1524,7 +1530,7 @@
                 <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="text-xs font-mono-code text-slate-500">#${idx + 1}</span>
-                        <span class="text-sm font-semibold truncate ${p.name === mqttState.playerName ? 'text-cyan-300' : 'text-white'}">${p.name}</span>
+                        <span class="text-sm font-semibold truncate ${p.name === mqttState.playerName ? 'text-cyan-300' : 'text-white'}">${escapeHtml(p.name)}</span>
                         ${p.locked ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-300 border border-rose-500/40">🔒 鎖定</span>` : ''}
                     </div>
                     <span class="font-mono-code text-sm font-bold text-emerald-400 whitespace-nowrap">${p.score} 分</span>
